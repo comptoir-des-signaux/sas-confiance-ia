@@ -119,6 +119,38 @@ def test_restauration_des_placeholders_alteres_connus(brut, attendu):
     assert normaliser_placeholders(brut, connus=connus) == attendu
 
 
+# Altérations constatées sur Luciole (démo OSXP, 2026-12-09) : un seul
+# crochet perdu, en tableau Markdown comme en prose.
+@pytest.mark.parametrize(
+    ("brut", "attendu"),
+    [
+        ("| 4 | [PERSONNE_001 | Syndicat |", "| 4 | [PERSONNE_001] | Syndicat |"),
+        ("Dossier 6 ([PERSONNE_001) : urgent", "Dossier 6 ([PERSONNE_001]) : urgent"),
+        ("lieu : LIEU_009] demain", "lieu : [LIEU_009] demain"),
+        ("[personne 1 écrit", "[PERSONNE_001] écrit"),
+        # Déjà canonique : inchangé.
+        ("[PERSONNE_001] et [LIEU_009]", "[PERSONNE_001] et [LIEU_009]"),
+        # Numéro inconnu : laissé tel quel, le contrôle le signalera.
+        ("voir [PERSONNE_999 ici", "voir [PERSONNE_999 ici"),
+    ],
+)
+def test_restauration_des_placeholders_a_un_seul_crochet(brut, attendu):
+    connus = {"[PERSONNE_001]", "[LIEU_009]"}
+    assert normaliser_placeholders(brut, connus=connus) == attendu
+
+
+def test_un_placeholder_a_un_seul_crochet_inconnu_bloque():
+    from sas_confiance_ia.integrite import controler
+
+    rapport = controler(
+        "Voir [PERSONNE_999 pour la suite.",
+        placeholders_envoyes={"[PERSONNE_001]"},
+        placeholders_connus={"[PERSONNE_001]"},
+    )
+    assert rapport.integrite_ok is False
+    assert "[PERSONNE_999]" in rapport.placeholders_inconnus
+
+
 def test_un_pseudo_placeholder_non_restaurable_bloque():
     # « PERSONNE_999 » sans crochets : type reconnaissable, numéro inconnu
     # du vault : impossible à restaurer, la réponse part en revue (REQ-006).

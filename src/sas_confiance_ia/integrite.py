@@ -23,6 +23,20 @@ _MOTIF_PSEUDO_CROCHETS = re.compile(r"\[([A-Za-zÀ-ÖØ-öø-ÿ_]{2,25})[ _-]0*(
 _MOTIF_PSEUDO_NU = re.compile(
     r"(?<!\[)\b([A-Za-zÀ-ÖØ-öø-ÿ_]{2,25})[_-]0*(\d{1,4})\b(?!\])"
 )
+# Un seul crochet perdu (Luciole, démo OSXP 2026-12-09) : « [PERSONNE_023 | »
+# en tableau, « ([PERSONNE_023) » en prose, ou « PERSONNE_023] ». Le crochet
+# restant signale le jeton : l'espace y reste accepté comme séparateur.
+_MOTIF_PSEUDO_DEMI_CROCHET = re.compile(
+    r"\[([A-Za-zÀ-ÖØ-öø-ÿ_]{2,25})[ _-]0*(\d{1,4})\b(?!\])"
+    r"|(?<!\[)\b([A-Za-zÀ-ÖØ-öø-ÿ_]{2,25})[_-]0*(\d{1,4})\]"
+)
+
+
+def _type_et_numero(m: re.Match[str]) -> tuple[str, int]:
+    """Type épuré et numéro d'un jeton, quel que soit le motif qui l'a pris."""
+    type_brut = m.group(1) if m.group(1) is not None else m.group(3)
+    numero = m.group(2) if m.group(2) is not None else m.group(4)
+    return _epurer_type(type_brut), int(numero)
 
 
 def _epurer_type(brut: str) -> str:
@@ -80,7 +94,7 @@ def normaliser_placeholders(texte: str, connus: Set[str] = frozenset()) -> str:
     types_connus = _types_et_numeros(connus)
 
     def restaurer(m: re.Match[str]) -> str:
-        type_brut, numero = _epurer_type(m.group(1)), int(m.group(2))
+        type_brut, numero = _type_et_numero(m)
         # La correspondance exacte prime : SIRET/SIREN (et leurs variantes
         # _SUSPECT) sont à une faute l'un de l'autre, et un jeton aux seuls
         # crochets perdus deviendrait ambigu, donc jamais restauré.
@@ -96,6 +110,7 @@ def normaliser_placeholders(texte: str, connus: Set[str] = frozenset()) -> str:
         return m.group(0)
 
     texte = _MOTIF_PSEUDO_CROCHETS.sub(restaurer, texte)
+    texte = _MOTIF_PSEUDO_DEMI_CROCHET.sub(restaurer, texte)
     return _MOTIF_PSEUDO_NU.sub(restaurer, texte)
 
 
@@ -108,9 +123,9 @@ def _pseudo_placeholders_suspects(texte: str, connus: Set[str]) -> set[str]:
     """
     types_plausibles = set(ETIQUETTES.values()) | set(_types_et_numeros(connus))
     suspects = set()
-    for motif in (_MOTIF_PSEUDO_CROCHETS, _MOTIF_PSEUDO_NU):
+    for motif in (_MOTIF_PSEUDO_CROCHETS, _MOTIF_PSEUDO_DEMI_CROCHET, _MOTIF_PSEUDO_NU):
         for m in motif.finditer(texte):
-            type_brut, numero = _epurer_type(m.group(1)), int(m.group(2))
+            type_brut, numero = _type_et_numero(m)
             proches = sorted(t for t in types_plausibles if _distance_au_plus_1(type_brut, t))
             if not proches:
                 continue

@@ -96,6 +96,22 @@ def test_reidentification_depuis_l_ui(client):
     assert reponse.json()["texte"] == TEXTE
 
 
+def test_reidentification_ui_tolere_les_placeholders_alteres(client):
+    # Démo OSXP du 2026-12-09 : la réponse collée depuis le modèle portait
+    # « [PERSONNE_023 | » et « ([PERSONNE_023) », restés en clair dans la
+    # zone de confiance. L'UI applique la même lecture tolérante que le proxy.
+    corps = pseudonymiser(client).json()
+    assert "[EMAIL_001]" in corps["texte"]
+    altere = "| 1 | [EMAIL_001 | ok |\n2. ([EMAIL_001) : urgent\n3. email_001 relancé"
+    reponse = client.post(
+        "/ui/reidentifier", json={"texte": altere, "dossier_id": "d-ui"}
+    )
+    courriel = "marie.martin@exemple.fr"
+    assert reponse.json()["texte"] == (
+        f"| 1 | {courriel} | ok |\n2. ({courriel}) : urgent\n3. {courriel} relancé"
+    )
+
+
 def test_mode_inconnu_refuse(client):
     assert pseudonymiser(client, mode="turbo").status_code == 422
 

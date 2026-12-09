@@ -27,6 +27,7 @@ from .fichiers import (
     extraire_texte,
     pseudonymiser_docx,
 )
+from .integrite import normaliser_placeholders
 from .journal import Journal
 from .juge import JugeLLM, executer_passe
 from .politique import valider_actions
@@ -271,8 +272,14 @@ def creer_routeur_ui(
             taille_approx=len(requete.texte),
         )
         return {
+            # Même lecture tolérante que le proxy (F5) : la réponse collée
+            # depuis un modèle peut porter des placeholders altérés.
             "texte": pseudonymiseur.reidentifier(
-                requete.texte, dossier_id=requete.dossier_id
+                normaliser_placeholders(
+                    requete.texte,
+                    connus=pseudonymiseur.placeholders_connus(requete.dossier_id),
+                ),
+                dossier_id=requete.dossier_id,
             )
         }
 
