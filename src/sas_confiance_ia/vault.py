@@ -122,10 +122,12 @@ class VaultMemoire:
         return placeholder
 
     def valeur_pour(self, dossier_id: str, placeholder: str) -> str | None:
-        return self._par_placeholder[dossier_id].get(placeholder)
+        # Lecture sans effet de bord : indexer le defaultdict créerait une
+        # entrée vide, persistée ensuite sans table de types (vault illisible).
+        return self._par_placeholder.get(dossier_id, {}).get(placeholder)
 
     def placeholders_connus(self, dossier_id: str) -> set[str]:
-        return set(self._par_placeholder[dossier_id])
+        return set(self._par_placeholder.get(dossier_id, {}))
 
     def valeurs_pour_type(self, dossier_id: str, type_: str) -> dict[str, str]:
         """Toutes les formes connues (canoniques et alias) d'un type donné."""
@@ -232,7 +234,7 @@ class VaultChiffre(VaultMemoire):
     def _persister(self) -> None:
         contenu = {
             "mappings": {
-                dossier: dict(corr) for dossier, corr in self._par_placeholder.items()
+                dossier: dict(corr) for dossier, corr in self._par_placeholder.items() if corr
             },
             "types": {
                 dossier: {ph: t for (t, _v), ph in corr.items()}
@@ -262,6 +264,10 @@ class VaultChiffre(VaultMemoire):
     def _charger(self) -> None:
         contenu = json.loads(self._fernet.decrypt(self._chemin.read_bytes()))
         for dossier, correspondances in contenu["mappings"].items():
+            if not correspondances:
+                # Dossier vide écrit avant le correctif du 2026-12-10 : rien à
+                # relire, et sa table de types n'existe pas.
+                continue
             types = contenu["types"][dossier]
             for placeholder, valeur in correspondances.items():
                 self._par_placeholder[dossier][placeholder] = valeur

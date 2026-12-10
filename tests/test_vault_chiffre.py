@@ -1,7 +1,9 @@
 """Lot 5 : vault persistant chiffré (REQ-004) et compteurs durables (REQ-005)."""
 
+import json
+
 import pytest
-from cryptography.fernet import InvalidToken
+from cryptography.fernet import Fernet, InvalidToken
 
 from sas_confiance_ia.vault import VaultChiffre, generer_cle
 
@@ -73,3 +75,39 @@ def test_purge_d_un_dossier(chemin, cle):
     vault2 = VaultChiffre(chemin, cle)
     assert vault2.valeur_pour("d1", "[EMAIL_001]") is None
     assert b"jean.dupont" not in chemin.read_bytes()
+
+
+def test_un_dossier_lu_sans_correspondance_ne_corrompt_pas_le_vault(tmp_path):
+    # Constaté le 2026-12-10 : une requête sans donnée personnelle (titre de
+    # conversation d'Open WebUI) lit les placeholders d'un dossier vide, ce qui
+    # créait une entrée vide ; l'écriture suivante la persistait sans sa table
+    # de types, et le sas ne redémarrait plus (KeyError au chargement).
+    chemin = tmp_path / "vault.sas"
+    cle = generer_cle()
+    vault = VaultChiffre(chemin, cle)
+    vault.placeholder_pour("dossier-plein", "PERSONNE", "Camille Durand")
+    assert vault.placeholders_connus("dossier-vide") == set()
+    assert vault.valeur_pour("dossier-vide", "[PERSONNE_001]") is None
+    vault.marquer_dossier("dossier-autre", "serieux")
+
+    relu = VaultChiffre(chemin, cle)
+    assert relu.valeur_pour("dossier-plein", "[PERSONNE_001]") == "Camille Durand"
+
+
+def test_un_vault_deja_ecrit_avec_un_dossier_vide_se_recharge(tmp_path):
+    # Les fichiers écrits avant le correctif portent ce dossier vide : ils
+    # doivent se relire sans perte, pas exiger une réparation à la main.
+    chemin = tmp_path / "vault.sas"
+    cle = generer_cle()
+    contenu = {
+        "mappings": {"dossier-plein": {"[PERSONNE_001]": "Camille Durand"}, "dossier-vide": {}},
+        "types": {"dossier-plein": {"[PERSONNE_001]": "PERSONNE"}},
+        "alias": {},
+        "compteurs": {"dossier-plein": {"PERSONNE": 1}},
+        "modes": {"dossier-vide": "serieux"},
+    }
+    chemin.write_bytes(Fernet(cle).encrypt(json.dumps(contenu).encode("utf-8")))
+
+    relu = VaultChiffre(chemin, cle)
+    assert relu.valeur_pour("dossier-plein", "[PERSONNE_001]") == "Camille Durand"
+    assert relu.mode_dossier("dossier-vide") == "serieux"
