@@ -85,7 +85,8 @@ commerciale. Trois messages :
 
 Si un juge LLM local est configuré, montrer ses signalements
 d'identifiants indirects ([évaluation du juge](eval/evaluation-juge.md)) :
-y compris ses manques (5 canaris sur 6 pour le modèle de référence), pour
+y compris ses manques (5 canaris sur 6 dans la plupart des passes pour le modèle de
+référence), pour
 illustrer la revue humaine.
 
 ## Séquence 4 : et chez vous ? (20 min)

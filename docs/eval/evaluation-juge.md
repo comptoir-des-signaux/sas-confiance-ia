@@ -1,6 +1,6 @@
 # Évaluation du juge LLM (C3) sur les canaris
 
-**Mesure du 2026-07-02** sur le sous-corpus canaris
+**Mesure initiale du 2026-07-02, rejouée le 2026-12-10** sur le sous-corpus canaris
 (`corpus/synthetique/06-canaris.md`) : six identifiants indirects fictifs que
 C1 et C2 manquent par construction (fonction rare, petite commune, surnom,
 périphrase, matricule). Conformément au 02-AI-SPEC §4.3, il n'y a **pas de
@@ -15,7 +15,42 @@ majorité des mots significatifs retrouvés.
 
 ## Résultats
 
-| Canari | mistral-small:24b | qwen3:4b |
+### Mesure du 2026-12-10 : Mistral Small 3.2, cinq passes
+
+Le modèle par défaut du sas devient `mistral-small3.2` : la mesure est
+rejouée, cinq passes au lieu d'une, car deux passes successives ne donnent
+déjà pas le même score malgré la température à zéro. Sorties brutes dans
+`docs/eval/passes-2026-12-10/`.
+
+| Canari | Passe 1 | Passes 2 à 5 |
+|---|---|---|
+| fonction-rare-epci | oui | oui |
+| elu-petite-commune | oui | oui |
+| professionnelle-unique | oui | oui |
+| surnom-jojo | oui | oui |
+| predecesseur-mute | oui | non |
+| matricule-atypique | oui | oui |
+| **Total** | **6/6** | **5/6** |
+
+- **Fourchette : 5/6 à 6/6**, 5/6 dans quatre passes sur cinq. Le
+  prédécesseur muté reste le canari fragile, comme avec le modèle précédent.
+- 6 à 7 candidats émis, tous rattachés à un canari : aucun bruit sur cette
+  mesure.
+- Environ 19 s par passe, couche C2 comprise (exécutée sur CPU dans le
+  conteneur) ; environ 20 Go de VRAM occupés avec un contexte de 32 768 jetons.
+
+**Luciole-Instruct 1.1 (23B) : non mesurable en l'état.** Ses cinq passes
+sont rejetées par le validateur strict : la liste renvoyée est bien formée et
+ses candidats sont pertinents, mais il la termine par un élément sentinelle
+vide (segment vide, type « aucun », score 0). Le juge rejetant toute réponse
+dont un élément n'est pas conforme, aucun candidat n'est retenu. Luciole n'est
+donc pas recommandé comme juge tant que ce point n'est pas tranché.
+
+**Recommandation de référence : `mistral-small3.2`.**
+
+### Mesure historique du 2026-07-02 (une passe)
+
+| Canari | mistral-small:24b (3.0) | qwen3:4b |
 |---|---|---|
 | fonction-rare-epci | oui | non |
 | elu-petite-commune | oui | non |
@@ -25,16 +60,12 @@ majorité des mots significatifs retrouvés.
 | matricule-atypique | oui | oui |
 | **Total** | **5/6 (83 %)** | **2/6 (33 %)** |
 
-- **mistral-small:24b** : 5 candidats émis, tous pertinents (aucun bruit sur
-  cette mesure). Seule la périphrase du prédécesseur (« muté après vingt-deux
-  ans dans le même bureau ») lui échappe.
-- **qwen3:4b** : 2 candidats émis, pertinents mais couverture faible. Un
-  modèle de cette taille illustre F8 (fausse assurance d'une troisième
-  lecture) : préférer un modèle de la classe 20B+ pour le rôle de juge.
+- **qwen3:4b** : couverture faible. Un modèle de cette taille illustre F8
+  (fausse assurance d'une troisième lecture) : préférer un modèle de la
+  classe 20B+ pour le rôle de juge.
 
-**Recommandation de référence : `mistral-small:24b`** (RTX 5090, ~14 Go de
-VRAM, ~10 s par passe). Sans juge configuré, le sas fonctionne et journalise
-explicitement la moindre couverture (REQ-014).
+Sans juge configuré, le sas fonctionne et journalise explicitement la
+moindre couverture (REQ-014).
 
 ## Procédure (manuelle, hors CI)
 
@@ -48,12 +79,12 @@ docker compose cp corpus/synthetique/06-canaris.md sas:/tmp/06-canaris.md
 docker compose cp corpus/synthetique/verite-terrain-canaris.json \
   sas:/tmp/verite-terrain-canaris.json
 docker compose exec sas python -m sas_confiance_ia.evaluation_juge \
-  --base-url http://ollama:11434/v1 --modele mistral-small:24b \
+  --base-url http://ollama:11434/v1 --modele mistral-small3.2 \
   --corpus /tmp/06-canaris.md --verite /tmp/verite-terrain-canaris.json
 
 # Ollama installé sur l'hôte :
 python -m sas_confiance_ia.evaluation_juge \
-  --base-url http://127.0.0.1:11434/v1 --modele mistral-small:24b
+  --base-url http://127.0.0.1:11434/v1 --modele mistral-small3.2
 ```
 
 Options : `--score-min` (défaut 0,5), `--moteur transformers|spacy|aucun`

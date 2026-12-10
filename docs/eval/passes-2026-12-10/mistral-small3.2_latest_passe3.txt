@@ -1,0 +1,23 @@
+2026-12-10T17:51:43+01:00
+20003 MiB
+Device set to use cpu
+Juge : mistral-small3.2:latest sur http://ollama:11434/v1 (C2 : transformers)
+| Canari | Signalé |
+|---|---|
+| fonction-rare-epci | oui |
+| elu-petite-commune | oui |
+| professionnelle-unique | oui |
+| surnom-jojo | oui |
+| matricule-atypique | oui |
+| predecesseur-mute | non |
+
+Signalés : 5/6 (83%), 6 candidats émis.
+
+Candidats émis (à vérifier à la main, F9) :
+- [fonction rare] « chef du service assainissement » (score 0.80) : La combinaison de la fonction et du service peut identifier une personne unique.
+- [petite commune] « la plus petite commune membre » (score 0.70) : La mention de la plus petite commune membre peut identifier une personne unique.
+- [fonction rare] « l'unique kinésithérapeute installée dans la commune » (score 0.90) : L'unicité de la fonction dans la commune peut identifier une personne unique.
+- [surnom] « Jojo » (score 0.80) : Le surnom peut identifier une personne unique.
+- [matricule] « agent numéro 7 de l'équipe de collecte » (score 0.70) : Le numéro d'agent peut identifier une personne unique.
+- [combinaison ré-identifiante] « seul titulaire du permis poids lourd de l'équipe du mardi » (score 0.80) : La combinaison de la fonction et du jour peut identifier une personne unique.
+18.78 s

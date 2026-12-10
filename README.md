@@ -249,14 +249,15 @@ réseau l'interdit aussi dans la suite.
 
 ```bash
 SAS_JUGE_BASE_URL=http://localhost:11434/v1 \
-SAS_JUGE_MODELE=mistral-small:24b \
+SAS_JUGE_MODELE=mistral-small3.2 \
 python -m sas_confiance_ia
 ```
 
 Sans ces variables, le sas fonctionne et se documente comme moins couvrant.
 Couverture mesurée sur les canaris :
 [docs/eval/evaluation-juge.md](docs/eval/evaluation-juge.md) (référence :
-mistral-small:24b, 5/6 ; un modèle 4B n'en signale que 2/6).
+mistral-small3.2, 5/6 à 6/6 selon la passe ; un modèle 4B n'en signale
+que 2/6).
 
 ### Politiques de remplacement par type
 

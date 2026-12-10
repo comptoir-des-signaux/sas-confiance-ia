@@ -212,9 +212,11 @@ sa fragilité écrite à côté, plutôt que mis en avant sans son dénominateur
 retiré du tableau. Étoffer ce corpus est le premier chantier de mesure.
 
 Le juge LLM est évalué sur six identifiants indirects fictifs. Avec
-`mistral-small:24b` il en signale 5 sur 6 ; avec un modèle de 4 milliards de
-paramètres, 2 sur 6. Un canari, un prédécesseur muté, échappe aux deux. La
-conclusion publiée est donc double : le juge n'est utile qu'au-delà d'une
+`mistral-small3.2`, il en signale 5 ou 6 selon la passe (5 dans quatre passes
+sur cinq) ; avec un modèle de 4 milliards de paramètres, 2 sur 6. Le canari le
+plus fragile, un prédécesseur muté, n'est attrapé qu'une fois sur cinq. Deux
+passes identiques ne donnent donc pas toujours le même score. La conclusion
+publiée est double : le juge n'est utile qu'au-delà d'une
 certaine taille de modèle, et il ne remplace en aucun cas la revue humaine.
 
 Détail : une **porte de qualité** interdit toute régression de rappel de plus
