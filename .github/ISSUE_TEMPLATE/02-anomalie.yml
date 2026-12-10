@@ -45,7 +45,7 @@ body:
         version ou commit du sas, backend d'IA utilisé.
       placeholder: |
         Kubuntu 24.04, Docker Compose, Python 3.12, commit b527372
-        backend : Ollama local (mistral-small:24b)
+        backend : Ollama local (mistral-small3.2:latest)
     validations:
       required: true
 

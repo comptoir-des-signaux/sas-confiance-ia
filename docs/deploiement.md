@@ -11,7 +11,8 @@ le modèle choisi (poste de référence : RTX 5090, 24 Go).
 
 ```bash
 docker compose --profile ollama up --build -d
-docker compose exec ollama ollama pull mistral-small:24b
+docker compose exec ollama ollama pull mistral-small3.2:latest
+docker compose exec ollama ollama pull OpenLLM-France/Luciole-Instruct-1.1:23b   # modèle secondaire
 ```
 
 Le sas écoute sur `http://127.0.0.1:8787` (boucle locale par défaut).
@@ -26,7 +27,7 @@ télécharger ; l'API du proxy reste sous `/v1/`.
 uv venv && uv pip install torch --index-url https://download.pytorch.org/whl/cpu
 uv pip install -e ".[ner]"
 uv run python -m sas_confiance_ia.telechargement
-SAS_BACKEND_BASE_URL=http://localhost:11434/v1 SAS_MODELES=mistral-small:24b \
+SAS_BACKEND_BASE_URL=http://localhost:11434/v1 SAS_MODELES=mistral-small3.2:latest \
   uv run python -m sas_confiance_ia
 ```
 
@@ -96,7 +97,7 @@ curl -s http://127.0.0.1:8787/v1/models
 curl -s -X POST http://127.0.0.1:8787/v1/chat/completions \
   -H "Content-Type: application/json" -H "X-Dossier-Id: demo-001" \
   -d '{
-    "model": "mistral-small:24b",
+    "model": "mistral-small3.2:latest",
     "messages": [{"role": "user", "content": "Résume : Marie Martin (marie.martin@exemple.fr, 06 12 34 56 78) demande la révision de son dossier ALL-2026-0457."}]
   }'
 

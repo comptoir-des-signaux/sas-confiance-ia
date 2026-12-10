@@ -10,7 +10,7 @@ persistance du vault), voir le [guide de déploiement](deploiement.md).
 
 - une machine Linux avec Docker ;
 - pour le LLM local : un GPU NVIDIA avec assez de VRAM pour le modèle choisi
-  (référence : 24 Go pour mistral-small:24b ; des modèles plus petits
+  (référence : 24 Go pour mistral-small3.2:latest ; des modèles plus petits
   tournent avec moins) ;
 - sans GPU : un compte chez un fournisseur d'IA souverain OpenAI-compatible
   (Infomaniak, Scaleway...), voir l'étape 5 bis.
@@ -60,7 +60,8 @@ cd sas-confiance-ia
 
 ```bash
 docker compose --profile ollama up --build -d
-docker compose exec ollama ollama pull mistral-small:24b
+docker compose exec ollama ollama pull mistral-small3.2:latest
+docker compose exec ollama ollama pull OpenLLM-France/Luciole-Instruct-1.1:23b   # modèle secondaire
 ```
 
 Le premier build prend plusieurs minutes : l'image télécharge ses
@@ -89,7 +90,7 @@ Par l'API (le sas est un proxy OpenAI-compatible) :
 curl -s -X POST http://127.0.0.1:8787/v1/chat/completions \
   -H "Content-Type: application/json" -H "X-Dossier-Id: essai-001" \
   -d '{
-    "model": "mistral-small:24b",
+    "model": "mistral-small3.2:latest",
     "messages": [{"role": "user", "content": "Résume : Marie Martin (marie.martin@exemple.fr, 06 12 34 56 78) demande la révision de son dossier ALL-2026-0457."}]
   }'
 ```
@@ -104,7 +105,7 @@ curl -s -X POST http://127.0.0.1:8787/v1/chat/completions \
   -H "Content-Type: application/json" -H "X-Dossier-Id: essai-002" \
   -H "X-Reidentify-Response: false" \
   -d '{
-    "model": "mistral-small:24b",
+    "model": "mistral-small3.2:latest",
     "messages": [{"role": "user", "content": "Recopie exactement ma question : quel dossier suit Marie Martin (marie.martin@exemple.fr) ?"}]
   }'
 # → "quel dossier suit [PERSONNE_001] ([EMAIL_001]) ?"

@@ -51,7 +51,7 @@ curl -s -X POST http://127.0.0.1:8787/v1/chat/completions \
   -H "Content-Type: application/json" -H "X-Dossier-Id: essai-001" \
   -H "X-Reidentify-Response: false" \
   -d '{
-    "model": "mistral-small:24b",
+    "model": "mistral-small3.2:latest",
     "messages": [{"role": "user", "content": "Recopie exactement ma question : quel dossier suit Marie Martin (marie.martin@exemple.fr) ?"}]
   }'
 ```
