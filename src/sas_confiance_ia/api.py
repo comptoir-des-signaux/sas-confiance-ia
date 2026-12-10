@@ -34,7 +34,16 @@ CONSIGNE_PRESERVATION_JETONS = (
 
 class MessageChat(BaseModel):
     role: str
-    content: str
+    # None accepté au schéma pour être refusé lisiblement plus bas (appel de
+    # fonction « natif » d'Open WebUI) plutôt que par une 422 illisible.
+    content: str | None = None
+
+
+MESSAGE_APPEL_OUTIL = (
+    "Le Sas Confiance IA ne gère pas les appels d'outils : un message sans "
+    "texte ne peut pas être pseudonymisé. Dans Open WebUI, réglez ce modèle "
+    "sur « Appel de fonction : Hérité » (Paramètres avancés du modèle)."
+)
 
 
 class RequeteChatCompletion(BaseModel):
@@ -82,6 +91,15 @@ def creer_application(
     ) -> dict[str, Any]:
         requete_id = str(uuid.uuid4())
         dossier_id = x_dossier_id or f"dossier-{uuid.uuid4()}"
+        if any(message.content is None for message in requete.messages):
+            journal.enregistrer(
+                requete_id=requete_id,
+                dossier_id=dossier_id,
+                backend=type(backend).__name__,
+                modele=requete.model,
+                statut="refus_appel_outil",
+            )
+            raise HTTPException(status_code=400, detail=MESSAGE_APPEL_OUTIL)
         # Le proxy travaille toujours en mode sérieux (REQ-007) : un dossier
         # passé en démonstration est refusé sur ce chemin aussi.
         if vault.mode_dossier(dossier_id) == "demo":

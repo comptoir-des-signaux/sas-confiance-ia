@@ -136,3 +136,44 @@ def test_chemin_absent(client):
 def test_le_faux_backend_recoit_le_modele_demande(client, backend, chemin_doc):
     completion(client, (Path(CORPUS) / chemin_doc).read_text(encoding="utf-8"))
     assert '"model": "modele-de-test"' in backend.payloads_bruts[-1]
+
+
+# Appel de fonction « natif » d'Open WebUI (constaté en 0.14 avec Luciole le
+# 2026-12-09, puis avec Qwen 4 le 2026-12-10) : une skill ou un document est
+# chargé par un appel d'outil, d'où des messages au content null et des
+# un message sans texte ne peut pas être pseudonymisé. Le sas refuse, mais
+# lisiblement, et rien ne part vers le modèle.
+MESSAGES_APPEL_OUTIL = [
+    [
+        {"role": "user", "content": "Synthétise ce document."},
+        {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {
+                    "id": "appel-1",
+                    "type": "function",
+                    "function": {"name": "view_skill", "arguments": "{}"},
+                }
+            ],
+        },
+    ],
+    [
+        {"role": "user", "content": None},
+    ],
+]
+
+
+@pytest.mark.parametrize("messages", MESSAGES_APPEL_OUTIL)
+def test_un_appel_d_outil_est_refuse_avec_un_message_lisible(client, backend, messages):
+    reponse = client.post(
+        "/v1/chat/completions",
+        json={"model": "modele-de-test", "messages": messages},
+        headers={"X-Dossier-Id": "dossier-outil"},
+    )
+    assert reponse.status_code == 400
+    detail = reponse.json()["detail"]
+    assert isinstance(detail, str)
+    assert "Hérité" in detail
+    # Rien n'est parti vers le modèle.
+    assert backend.payloads_bruts == []

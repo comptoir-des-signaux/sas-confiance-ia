@@ -86,6 +86,11 @@ services:
       # sas via le réseau Docker interne. Aucune clé requise par le sas.
       OPENAI_API_BASE_URL: "http://sas:8787/v1"
       OPENAI_API_KEY: "sas-no-key-required"
+      # Appel de fonction « Hérité » pour tous les modèles : en mode natif,
+      # OpenWebUI charge skills et documents par appel d'outil, avec des
+      # messages sans texte que le sas refuse. Ne vaut qu'à la PREMIÈRE
+      # installation : ensuite, le réglage se change dans l'administration.
+      DEFAULT_MODEL_PARAMS: '{"function_calling": "legacy"}'
     volumes:
       - openwebui:/app/backend/data
 

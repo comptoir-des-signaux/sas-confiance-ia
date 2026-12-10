@@ -137,7 +137,18 @@ de `SAS_MODELES` apparaissent ; toute conversation passe alors par le sas.
 
 OpenWebUI demande du streaming par défaut : le sas convertit la requête en
 non-streaming (REQ-010) et la réponse s'affiche d'un bloc en fin de
-génération. C'est le comportement attendu, pas une panne.
+génération. C'est le comportement attendu, pas une panne : le sas attend la
+réponse entière pour ré-identifier les jetons et contrôler l'intégrité.
+
+OpenWebUI doit être réglé en **appel de fonction « Hérité »** (legacy). En
+mode natif, il charge skills et documents par un appel d'outil, avec des
+messages sans texte que le sas refuse (HTTP 400, message explicite,
+événement `refus_appel_outil` au journal) : le contenu rendu par un outil
+échapperait sinon à la pseudonymisation. Le compose de ce dépôt pose ce
+réglage par défaut pour tous les modèles (`DEFAULT_MODEL_PARAMS`), mais
+seulement à la première installation : sur une instance existante, le régler
+une fois dans l'administration (paramètres par défaut des modèles), ou modèle
+par modèle (Paramètres avancés, « Appel de fonction : Hérité »).
 
 ## 4. Backends cloud : la même abstraction, zéro code spécifique
 
