@@ -195,6 +195,23 @@ def executer_passe(
     return bloc
 
 
+def _est_sentinelle_vide(element: Any) -> bool:
+    """Élément « rien d'autre » : toutes clés présentes, segment et justification
+    vides, score nul (constaté sur Luciole-Instruct 1.1). Il ne porte aucune
+    information ; toute autre forme reste soumise à la validation stricte."""
+    return (
+        isinstance(element, dict)
+        and set(element) == _CLES_CANDIDAT
+        and isinstance(element["segment"], str)
+        and not element["segment"].strip()
+        and isinstance(element["justification"], str)
+        and not element["justification"].strip()
+        and isinstance(element["type_candidat"], str)
+        and not isinstance(element["score"], bool)
+        and element["score"] == 0
+    )
+
+
 def _elements_conformes(contenu: str) -> list[dict[str, Any]]:
     """Valide strictement la sortie du juge : liste conforme ou rejet total."""
     epure = _MOTIF_RAISONNEMENT.sub("", contenu)
@@ -207,6 +224,7 @@ def _elements_conformes(contenu: str) -> list[dict[str, Any]]:
         raise ErreurJuge("SortieJugeInvalide", "sortie du juge non JSON, rejetée") from None
     if not isinstance(elements, list):
         raise ErreurJuge("SortieJugeInvalide", "sortie du juge non conforme (liste attendue)")
+    elements = [e for e in elements if not _est_sentinelle_vide(e)]
     for element in elements:
         if not isinstance(element, dict) or set(element) != _CLES_CANDIDAT:
             raise ErreurJuge(

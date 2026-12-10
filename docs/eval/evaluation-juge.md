@@ -39,12 +39,14 @@ déjà pas le même score malgré la température à zéro. Sorties brutes dans
 - Environ 19 s par passe, couche C2 comprise (exécutée sur CPU dans le
   conteneur) ; environ 20 Go de VRAM occupés avec un contexte de 32 768 jetons.
 
-**Luciole-Instruct 1.1 (23B) : non mesurable en l'état.** Ses cinq passes
-sont rejetées par le validateur strict : la liste renvoyée est bien formée et
-ses candidats sont pertinents, mais il la termine par un élément sentinelle
-vide (segment vide, type « aucun », score 0). Le juge rejetant toute réponse
-dont un élément n'est pas conforme, aucun candidat n'est retenu. Luciole n'est
-donc pas recommandé comme juge tant que ce point n'est pas tranché.
+**Luciole-Instruct 1.1 (23B) : 4/6, stable sur cinq passes.** Il manque la
+fonction rare en EPCI et le prédécesseur muté ; 4 candidats émis, tous
+pertinents. Une première série avait été rejetée en bloc par le validateur
+strict (sorties dans `passes-2026-12-10/rejet-avant-correctif/`) : Luciole
+termine sa liste par un élément sentinelle « rien d'autre » (segment et
+justification vides, score 0). Ce seul élément est désormais ignoré ; toute
+autre sortie non conforme reste rejetée entière. Luciole reste utilisable
+comme juge, avec une couverture moindre que Mistral Small 3.2.
 
 **Recommandation de référence : `mistral-small3.2`.**
 

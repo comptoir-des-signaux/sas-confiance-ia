@@ -106,6 +106,40 @@ def test_toute_sortie_non_conforme_est_rejetee(sortie):
     assert "Jojo" not in str(excinfo.value)
 
 
+SENTINELLE_VIDE = {"segment": "", "type_candidat": "aucun", "justification": "", "score": 0}
+
+
+def test_la_sentinelle_vide_en_fin_de_liste_est_ignoree():
+    # Constaté sur Luciole-Instruct 1.1 (2026-12-10) : la liste se termine par
+    # un élément « rien d'autre », vide et de score nul. Il ne porte aucune
+    # information : l'ignorer ne relâche pas la validation des vrais candidats.
+    juge, _ = creer_juge(json.dumps([*CANDIDATS_VALIDES, SENTINELLE_VIDE]))
+    assert [c.segment for c in juge.signaler(TEXTE)] == [
+        "chef du service assainissement",
+        "Jojo",
+    ]
+
+
+def test_une_liste_reduite_a_la_sentinelle_vaut_une_liste_vide():
+    juge, _ = creer_juge(json.dumps([SENTINELLE_VIDE]))
+    assert juge.signaler(TEXTE) == []
+
+
+@pytest.mark.parametrize(
+    "element",
+    [
+        dict(SENTINELLE_VIDE, score=0.4),  # segment vide mais score non nul
+        dict(SENTINELLE_VIDE, justification="Rien à signaler."),  # justification
+        dict(SENTINELLE_VIDE, score=False),  # booléen déguisé en zéro
+        {"segment": "", "type_candidat": "aucun", "score": 0},  # clé manquante
+    ],
+)
+def test_une_fausse_sentinelle_reste_rejetee(element):
+    juge, _ = creer_juge(json.dumps([*CANDIDATS_VALIDES, element]))
+    with pytest.raises(ErreurJuge):
+        juge.signaler(TEXTE)
+
+
 def test_les_fioritures_deterministes_sont_epurees():
     # Cloture de raisonnement (qwen3) et barrière markdown : épuration
     # déterministe, pas une interprétation (le JSON reste strict ensuite).

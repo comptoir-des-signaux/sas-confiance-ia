@@ -1,0 +1,25 @@
+2026-12-10T17:52:40+01:00
+131 MiB
+Device set to use cpu
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/venv/lib/python3.12/site-packages/sas_confiance_ia/evaluation_juge.py", line 204, in <module>
+    _principal()
+  File "/opt/venv/lib/python3.12/site-packages/sas_confiance_ia/evaluation_juge.py", line 190, in _principal
+    resultat = evaluer_juge(juge, texte, charger_canaris(arguments.verite))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/sas_confiance_ia/evaluation_juge.py", line 116, in evaluer_juge
+    candidats = juge.signaler(texte_pseudonymise)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/sas_confiance_ia/juge.py", line 100, in signaler
+    return self._interpreter(reponse.contenu)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/sas_confiance_ia/juge.py", line 104, in _interpreter
+    for element in _elements_conformes(contenu):
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/sas_confiance_ia/juge.py", line 219, in _elements_conformes
+    raise ErreurJuge(
+sas_confiance_ia.juge.ErreurJuge: sortie du juge non conforme (segment invalide)
+Command exited with non-zero status 1
+23.67 s
