@@ -37,8 +37,9 @@ Toutes les commandes se lancent depuis la racine du dépôt (là où vit
 `docker-compose.yml`).
 
 ```bash
-# Lancer (sas seul, backend externe à définir) :
-SAS_BACKEND_BASE_URL=... SAS_MODELES=... docker compose up -d
+# Lancer (sas seul, backend externe à définir ; le juge pointe par défaut
+# sur le service ollama, absent ici : le désactiver ou le repointer) :
+SAS_BACKEND_BASE_URL=... SAS_MODELES=... SAS_JUGE_BASE_URL= SAS_JUGE_MODELE= docker compose up -d
 
 # Lancer avec le service Ollama local (GPU NVIDIA) :
 docker compose --profile ollama up -d
@@ -61,6 +62,11 @@ docker compose up -d --build sas
 
 Points d'attention :
 
+- **Juge actif par défaut** : avec le profil ollama, le compose branche le
+  juge C3 sur `mistral-small3.2:latest` (environ 20 Go de VRAM ; à tirer
+  avec `ollama pull`). Sans ce profil, définir `SAS_JUGE_BASE_URL=` et
+  `SAS_JUGE_MODELE=` à vide pour le désactiver, sinon le sas refuse de
+  démarrer (hôte du juge non résoluble, REQ-014).
 - **Vault en mémoire par défaut** : sans `SAS_VAULT_CHEMIN` + `SAS_VAULT_CLE`,
   arrêter ou remplacer le conteneur perd toutes les correspondances (les
   placeholders déjà distribués ne seront plus ré-identifiables). Pour
@@ -166,6 +172,11 @@ export SAS_BACKEND_CLE_API="<clé depuis votre gestionnaire de secrets>"
 export SAS_BACKEND_BASE_URL="https://api.scaleway.ai/v1"
 export SAS_MODELES="mistral-small-3.1-24b-instruct-2503"
 export SAS_BACKEND_CLE_API="<clé depuis votre gestionnaire de secrets>"
+
+# Le juge ne part jamais dans le cloud (REQ-014) : sans Ollama local,
+# le désactiver explicitement ou le pointer sur un endpoint local.
+export SAS_JUGE_BASE_URL=""
+export SAS_JUGE_MODELE=""
 
 docker compose up --build -d   # sans le profil ollama : topologie T2
 ```

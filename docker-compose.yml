@@ -42,11 +42,16 @@ services:
       # l'arrêt du conteneur.
       SAS_VAULT_CHEMIN: ${SAS_VAULT_CHEMIN:-}
       SAS_VAULT_CLE: ${SAS_VAULT_CLE:-}
-      # Juge LLM local C3 (REQ-014), optionnel : pointer un endpoint LOCAL
-      # (le service ollama du profil, par exemple) et un modèle léger.
-      # Absent = sas fonctionnel, documenté moins couvrant.
-      SAS_JUGE_BASE_URL: ${SAS_JUGE_BASE_URL:-}
-      SAS_JUGE_MODELE: ${SAS_JUGE_MODELE:-}
+      # Juge LLM local C3 (REQ-014), actif par défaut sur le service ollama
+      # du profil avec Mistral Small 3.2 (meilleur score mesuré, voir
+      # docs/eval/evaluation-juge.md). SANS le profil ollama, l'hôte du juge
+      # ne se résout pas et le sas refuse de démarrer : soit pointer un
+      # autre endpoint LOCAL, soit désactiver le juge en définissant
+      # explicitement SAS_JUGE_BASE_URL= et SAS_JUGE_MODELE= (valeur vide :
+      # la forme ${VAR-défaut} respecte le vide, contrairement à :-).
+      # Juge absent = sas fonctionnel, documenté moins couvrant.
+      SAS_JUGE_BASE_URL: ${SAS_JUGE_BASE_URL-http://ollama:11434/v1}
+      SAS_JUGE_MODELE: ${SAS_JUGE_MODELE-mistral-small3.2:latest}
       SAS_JUGE_SCORE_MIN: ${SAS_JUGE_SCORE_MIN:-}
       # Politiques par type (Lot 14, cadrage 9.5) : « TYPE=action,... »,
       # actions pseudonymiser / masquer / conserver / revue. Une action ou
