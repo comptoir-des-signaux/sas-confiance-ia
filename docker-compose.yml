@@ -64,6 +64,9 @@ services:
     # Épingler une version précise en production plutôt que latest.
     image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
     profiles: ["ollama"]
+    # Même règle que le sas : sans elle, Ollama reste arrêté après un
+    # redémarrage de la machine, et le sas boucle faute de juge.
+    restart: unless-stopped
     volumes:
       - ollama:/root/.ollama
     deploy:
