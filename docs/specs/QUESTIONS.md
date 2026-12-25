@@ -178,3 +178,31 @@ sienne. L'ordre paragraphes puis tableaux de l'extraction ne préserve pas
 l'entrelacement d'origine (l'export .docx, lui, modifie en place). Les PDF
 scannés sont refusés : pas d'OCR en v1. Le nom du fichier déposé revient au
 navigateur mais n'entre jamais au journal (REQ-003).
+
+## Q7 : « France » masquée comme un lieu (utilité contre protection)
+
+**Constat (2026-12-25).** « Quelle est la capitale de la France ? » partait en
+« Quelle est la [LIEU_001] ? » et le modèle ne pouvait pas répondre. Le NER
+reconnaît tout toponyme, sans distinguer un pays d'une petite commune.
+
+**Arbitrage (Pascal Chevallot, 2026-12-25) : « France » seule reste en clair.**
+
+- Liste fermée à ce seul nom. Les autres pays restent masqués (« né au
+  Sénégal » peut révéler une origine), comme les villes, régions et
+  organismes (« Paris », « CNIL »).
+- Reste masquée : « France » précédée d'une civilité, accolée à un nom
+  propre (« France Dupuis », « DUPUIS France »), dans une voie (« rue de
+  France ») ou un nom composé (« Île-de-France »).
+- Reste masquée aussi dans une liste ou un tableau de noms (à côté d'une
+  virgule, d'un point-virgule, d'une barre ou d'une tabulation), après un champ
+  « Prénom » ou « Nom », et accolée à une personne ou un organisme détecté.
+  « en France » et « la France » échappent aux règles de séparateur et de
+  voisinage : ce ne sont pas des tournures de prénom. Conséquence assumée :
+  « Lyon, France » est masquée en entier.
+- L'entité conservée est toujours comptée au journal. Une politique LIEU
+  « masquer » ou « revue » garde la main.
+
+**Limites documentées.** « France » employée seule comme prénom, sans aucun de
+ces indices (« France a appelé ce matin »), et prise par le NER pour un lieu,
+reste en clair. Une question sur une
+ville ou un organisme reste mal servie par le sas.

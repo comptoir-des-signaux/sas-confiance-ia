@@ -15,8 +15,10 @@ from .detection import EntiteDetectee, Moteur, detecter
 from .politique import (
     ACTION_CONSERVER,
     ACTION_MASQUER,
+    ACTION_PSEUDONYMISER,
     ACTION_REVUE,
     Politique,
+    est_lieu_generique,
 )
 from .vault import Vault, etiquette
 
@@ -95,6 +97,10 @@ class Pseudonymiseur:
         for e in entites:
             action = politique.action_pour(e.type)
             if action == ACTION_CONSERVER:
+                continue
+            # Q7 : ne joue que sur l'action par défaut ; une politique
+            # « masquer » ou « revue » posée sur LIEU garde la main.
+            if action == ACTION_PSEUDONYMISER and est_lieu_generique(texte, e, entites):
                 continue
             if action == ACTION_MASQUER:
                 # Marqueur sans numéro : aucune entrée vault, irréversible.
